@@ -1,0 +1,22 @@
+{
+  "name": "memory-core",
+  "version": "0.1.0",
+  "description": "Shared memory MCP server — observations, conversation history, and document knowledge for any MCP-speaking AI platform",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": { "memory-core": "dist/index.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsc -p tsconfig.json --watch"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  },
+  "license": "MIT"
+}
