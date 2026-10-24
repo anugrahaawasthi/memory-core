@@ -48,7 +48,10 @@ export function createServer(backend: MemoryBackend = pickBackend()) {
         return { content: [{ type: "text" as const, text: `No results for: ${query}` }] };
       }
       const body = hits
-        .map((h, i) => `${i + 1}. [${h.source}] ${h.title} (${Math.round(h.score * 100)}%)\n   ${h.snippet.replace(/\n/g, " ").slice(0, 300)}`)
+        .map((h, i) => {
+          const where = h.path ? `${h.source ? h.source + "/" : ""}${h.path}${h.line ? `:${h.line}` : ""}` : h.title;
+          return `${i + 1}. ${where} (${Math.round(h.score * 100)}%)\n   ${h.snippet.replace(/\n/g, " ").slice(0, 300)}`;
+        })
         .join("\n");
       return { content: [{ type: "text" as const, text: `Found ${hits.length} results for "${query}":\n\n${body}` }] };
     },

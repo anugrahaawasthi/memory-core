@@ -13,6 +13,7 @@ export type SearchHit = {
   source: string; // collection or namespace
   path: string; // document path / memory key
   title: string;
+  line?: number; // 1-based line of the snippet, when the backend knows it
   score: number; // 0..1 normalized
   snippet: string;
 };

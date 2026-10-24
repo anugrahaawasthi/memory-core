@@ -178,13 +178,22 @@ export class QmdLocalBackend implements MemoryBackend {
       const out = await this.qmd(args, 120_000);
       const data = JSON.parse(out);
       const results = Array.isArray(data) ? data : data.results || [];
-      return results.map((r: Record<string, unknown>) => ({
-        source: String(r.collection || ""),
-        path: String(r.path || ""),
-        title: String(r.title || r.path || ""),
-        score: Number(r.score ?? r.similarity ?? 0),
-        snippet: String(r.snippet || r.text || "").slice(0, 500),
-      }));
+      // qmd's JSON hits carry `file` (qmd://Collection/path) + `line`; there is
+      // no `collection`/`path` field. Map those through and honour `--limit`
+      // client-side, since qmd ignores it for query results.
+      const max = opts?.limit ?? 10;
+      return results.slice(0, max).map((r: Record<string, unknown>) => {
+        const file = String(r.file || r.path || "").replace(/^qmd:\/\//, "");
+        const slash = file.indexOf("/");
+        return {
+          source: slash > 0 ? file.slice(0, slash) : "",
+          path: slash > 0 ? file.slice(slash + 1) : file,
+          title: String(r.title || file),
+          line: typeof r.line === "number" ? r.line : undefined,
+          score: Number(r.score ?? r.similarity ?? 0),
+          snippet: String(r.snippet || r.text || "").slice(0, 500),
+        };
+      });
     } catch {
       return [];
     }
